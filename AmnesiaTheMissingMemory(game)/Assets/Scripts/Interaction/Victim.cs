@@ -1,18 +1,19 @@
 using UnityEngine;
 
-// the person you kill at night. pressing E starts the kill minigame.
-// no knife = mash space, with the knife = timing strike.
+// a person you kill at night. pressing E starts the kill minigame.
+// no weapon = mash space, with the weapon (knife, axe...) = timing strike.
 // win and they die, lose and they break free for a bit.
+// if there's more than one in the level, the night only ends when they're all dead.
 public class Victim : Interactable
 {
     [SerializeField] private string achievementOnKill = "Night 1 Complete"; // has to match the name in the database
     [SerializeField] private string achievementDescription = "You finished the first night.";
     [SerializeField] private float retryCooldown = 2f;
-    [SerializeField] private string nextScene = "Level1(day)"; // where to go after the kill, empty = stay
+    [SerializeField] private string nextScene = "Level1(day)"; // where to go after the last kill, empty = stay
 
-    [Header("Knife")]
-    [SerializeField] private string weaponItem = "Knife"; // the pickup name that counts as the knife
-    [SerializeField] private string knifeAchievement = "Cold Steel";
+    [Header("Weapon")]
+    [SerializeField] private string weaponItem = "Knife"; // the pickup name that counts as the weapon
+    [SerializeField] private string knifeAchievement = "Cold Steel"; // for killing with the weapon, empty = none
     [SerializeField] private string knifeAchievementDescription = "Kill someone with the knife.";
 
     public bool IsDead { get; private set; }
@@ -23,7 +24,7 @@ public class Victim : Interactable
 
     bool HasKnife => !string.IsNullOrEmpty(weaponItem) && PlayerInventory.Has(weaponItem);
 
-    // says "Kill with Knife" when you have it
+    // says "Kill with Knife" / "Kill with Axe" when you have it
     public override string Prompt => HasKnife ? $"{promptText} with {weaponItem}" : promptText;
 
     public override bool CanInteract => !IsDead && Time.time >= nextAttemptTime
@@ -35,16 +36,26 @@ public class Victim : Interactable
     }
 
     // the minigame calls this when you win
-    public void OnKilled(bool withKnife)
+    public void OnKilled(bool withKnife, PlayerInteractor interactor)
     {
         IsDead = true;
         AudioManager.Play(AudioManager.Sfx.Kill);
         PlayDeath();
 
+        if (withKnife && !string.IsNullOrEmpty(knifeAchievement) && AchievementManager.Instance != null)
+            AchievementManager.Instance.Unlock(knifeAchievement, knifeAchievementDescription);
+
+        // someone's still alive? then the night isn't over yet
+        foreach (Victim other in FindObjectsByType<Victim>(FindObjectsSortMode.None))
+        {
+            if (other.IsDead) continue;
+            interactor.ShowMessage("Someone else is still out here...");
+            return;
+        }
+
         if (AchievementManager.Instance != null)
         {
             if (!string.IsNullOrEmpty(achievementOnKill)) AchievementManager.Instance.Unlock(achievementOnKill, achievementDescription);
-            if (withKnife && !string.IsNullOrEmpty(knifeAchievement)) AchievementManager.Instance.Unlock(knifeAchievement, knifeAchievementDescription);
         }
         else Debug.LogWarning("No AchievementManager in the scene, achievement not shown.");
 

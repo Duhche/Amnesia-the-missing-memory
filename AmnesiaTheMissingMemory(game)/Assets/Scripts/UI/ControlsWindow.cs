@@ -38,7 +38,7 @@ public class ControlsWindow : MonoBehaviour
     void Update()
     {
         if (unlockNextFrame) { unlockNextFrame = false; GameState.InputLocked = false; }
-        if (!showing || PauseMenu.IsPaused || SceneFader.IsBusy) return;
+        if (!showing || PauseMenu.IsPaused || SceneFader.IsBusy || Newspaper.IsShowing) return; // newspaper goes first
 
         GameState.InputLocked = true; // can't walk around while reading
 
@@ -52,7 +52,7 @@ public class ControlsWindow : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showing) return;
+        if (!showing || Newspaper.IsShowing) return;
         GUI.depth = -100; // over the game, under the pause menu and the fade
         float s = GameUI.Scale;
 

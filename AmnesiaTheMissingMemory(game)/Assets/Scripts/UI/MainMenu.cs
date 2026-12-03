@@ -122,6 +122,7 @@ public class MainMenu : MonoBehaviour
             busy = false;
             if (!ok) { status = "Couldn't create the save."; return; }
             SaveSession.Slot = slot;
+            Newspaper.Pending = true; // new game starts with the newspaper
             SceneFader.GoTo(gameScene);
         });
     }
@@ -244,6 +245,7 @@ public class MainMenu : MonoBehaviour
                 Button(new Rect(cx - 220 * s, y + 220 * s, 440 * s, 58 * s), "PLAY WITHOUT SAVING", false, 24))
             {
                 SaveSession.Slot = 0;
+                Newspaper.Pending = true;
                 SceneFader.GoTo(gameScene);
             }
         }

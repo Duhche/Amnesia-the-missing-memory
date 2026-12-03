@@ -119,7 +119,7 @@ public class KillMinigame : MonoBehaviour
         victim = null;
         GameState.InputLocked = false;
 
-        if (success) v.OnKilled(withKnife);
+        if (success) v.OnKilled(withKnife, interactor);
         else v.OnEscaped(interactor);
     }
 
